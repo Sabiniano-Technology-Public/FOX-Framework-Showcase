@@ -1,3 +1,4 @@
+# Publishes the repository root to GitHub Pages on every push to main.
 name: pages
 
 on:
