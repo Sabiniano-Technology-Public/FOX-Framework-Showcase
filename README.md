@@ -82,6 +82,14 @@ TRAILS.md · REPO_MAP.md · COMMANDS.md  generated views of the above
 
 File-by-file formats: [docs/anatomy.md](docs/anatomy.md).
 
+## Tying FOX into an agent harness itself
+
+Tracking work *on* a project is one thing; letting an autonomous agent's own
+runtime read and drive the task graph *while it runs* — via FOX's own stdio
+MCP server, `mcp/fox-mcp.mjs` — is another. One config line gets an agent
+`fox_ready_tasks`, `fox_claim_task`, and `fox_log_lore` as native tools mid-run,
+with zero changes to FOX. See [docs/mcp-integration.md](docs/mcp-integration.md).
+
 ## Guardrails you can switch on
 
 - **Evidence gate** — `bead-new --require-evidence`; `close` needs a link or note.
