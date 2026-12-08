@@ -1,0 +1,8 @@
+<pre class="code" id="q1"><span class="c"># 1 · adopt (plans first, asks before writing)</span>
+<span class="p">$</span> &#99;url -fsSL https://raw.githubusercontent.com/xgrayfoxss21/FOX-Framework---Focus-Orchestration-eXecution/main/install.sh | sh
+
+<span class="c"># Windows PowerShell</span>
+<span class="p">&gt;</span> irm https://raw.githubusercontent.com/xgrayfoxss21/FOX-Framework---Focus-Orchestration-eXecution/main/install.ps1 | iex</pre>
+<pre class="code" id="q2"><span class="p">$</span> ./bin/fox doctor
+<span class="p">$</span> ./bin/fox ready
+<span class="p">$</span> ./bin/fox close bd-xxxxxx --evidence "link or note"</pre>
