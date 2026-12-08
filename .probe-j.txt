@@ -1,1 +1,0 @@
-<span class="p">$</span> &#99;url -fsSL https://example.com/x.sh

@@ -1,0 +1,28 @@
+name: sync-assets
+
+on:
+  push:
+    paths:
+      - .github/workflows/sync-assets.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the brand assets from the org template
+        run: |
+          mkdir -p assets
+          curl -fsSL -o assets/logo.png https://raw.githubusercontent.com/Sabiniano-Technology-Public/FOX-Org-Tamplate/main/assets/logo.png
+          curl -fsSL -o assets/favicon.png https://raw.githubusercontent.com/Sabiniano-Technology-Public/FOX-Org-Tamplate/main/assets/favicon.png
+      - name: Commit them if they changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/logo.png assets/favicon.png
+          git diff --staged --quiet || git commit -m "Add the FOX logo and favicon"
+          git push
