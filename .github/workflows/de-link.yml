@@ -1,0 +1,75 @@
+name: De-link private repo
+
+on:
+  push:
+    paths:
+      - .github/workflows/de-link.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  relink:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Repoint every reference at the public repo
+        run: |
+          cat > /tmp/fix.py <<'PY'
+          import pathlib
+
+          OLD = 'xgrayfoxss21/FOX-Framework---Focus-Orchestration-eXecution'
+          NEW = 'Sabiniano-Technology-Public/FOX-Framework-Public'
+
+          readme = pathlib.Path('README.md')
+          s = readme.read_text()
+
+          old_block = (
+              '> **This repository is the public tour.** It contains the story, the docs and\n'
+              '> the file formats \u2014 not the implementation. The reference implementation\n'
+              '> (the `fox` CLI, its tests and its own governance data) lives in\n'
+              '> [' + OLD + '](https://github.com/' + OLD + ').\n'
+          )
+          new_block = (
+              '> **Everything lives in one public repo.** The tour, the `fox` CLI, its tests,\n'
+              '> the docs and the framework\u2019s own governance data are all in\n'
+              '> [' + NEW + '](https://github.com/' + NEW + ').\n'
+          )
+          assert old_block in s, 'blockquote not found'
+          s = s.replace(old_block, new_block, 1)
+          s = s.replace(OLD, NEW)
+          readme.write_text(s)
+
+          adopt = pathlib.Path('docs/adopt.md')
+          a = adopt.read_text()
+          a = a.replace(OLD, NEW)
+          adopt.write_text(a)
+          print('README + docs/adopt.md rewritten')
+          PY
+          python3 /tmp/fix.py
+
+      - name: Verify no private references remain
+        run: |
+          set -euo pipefail
+          if grep -rIn 'FOX-Framework---Focus-Orchestration-eXecution' . --exclude-dir=.git --exclude=de-link.yml; then
+            echo 'FAIL: references remain'; exit 1
+          fi
+          echo 'clean: no references to the private repo'
+          sed -n '18,26p' README.md
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "fox-site"
+          git config user.email "actions@users.noreply.github.com"
+          git add README.md docs/adopt.md
+          if git diff --cached --quiet; then echo 'no change'; exit 0; fi
+          git commit -m "docs: point everything at the public framework repo"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            if git push origin HEAD:main; then echo pushed; exit 0; fi
+            sleep 5
+          done
+          echo 'push failed'; exit 1
