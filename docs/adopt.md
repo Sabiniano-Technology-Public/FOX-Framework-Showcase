@@ -120,7 +120,7 @@ is proven, and who decided what" without anyone being asked.
 The tour in this repository describes the model; the CLI, its test suite and its
 own governance data live in the framework repo:
 
-**[xgrayfoxss21/FOX-Framework---Focus-Orchestration-eXecution](https://github.com/xgrayfoxss21/FOX-Framework---Focus-Orchestration-eXecution)**
+**[Sabiniano-Technology-Public/FOX-Framework-Public](https://github.com/Sabiniano-Technology-Public/FOX-Framework-Public)**
 
 Its `README.md` is the quickstart and `BOOTSTRAP.md` is the playbook an agent
 follows when you hand it the link.

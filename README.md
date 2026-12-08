@@ -17,10 +17,9 @@ server, no `npm install`, nothing to host.
 `git` + Node.js 18+ is the entire runtime. The tracker is files; the history is
 Git; the rules are readable by humans and by machines.
 
-> **This repository is the public tour.** It contains the story, the docs and
-> the file formats — not the implementation. The reference implementation
-> (the `fox` CLI, its tests and its own governance data) lives in
-> [xgrayfoxss21/FOX-Framework---Focus-Orchestration-eXecution](https://github.com/xgrayfoxss21/FOX-Framework---Focus-Orchestration-eXecution).
+> **Everything lives in one public repo.** The tour, the `fox` CLI, its tests,
+> the docs and the framework’s own governance data are all in
+> [Sabiniano-Technology-Public/FOX-Framework-Public](https://github.com/Sabiniano-Technology-Public/FOX-Framework-Public).
 
 ---
 
@@ -113,10 +112,10 @@ globally.
 
 ```sh
 # macOS / Linux — shows the plan first, asks before writing
-curl -fsSL https://raw.githubusercontent.com/xgrayfoxss21/FOX-Framework---Focus-Orchestration-eXecution/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/Sabiniano-Technology-Public/FOX-Framework-Public/main/install.sh | sh
 
 # Windows PowerShell
-irm https://raw.githubusercontent.com/xgrayfoxss21/FOX-Framework---Focus-Orchestration-eXecution/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/Sabiniano-Technology-Public/FOX-Framework-Public/main/install.ps1 | iex
 ```
 
 FOX is **additive only**. It never deletes or overwrites your files: files you
