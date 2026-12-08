@@ -1,15 +1,15 @@
 # The loop
 
-Six moves, each one editing files you can review:
+Six steps, each editing files you can review:
 
 ```
-propose → plan → claim → checkpoint → prove → wrap
+propose → plan → claim → checkpoint → close → sync
 ```
 
-Nothing in the loop is a service call, so it works the same in a terminal, in an
-agent session, or in a pull request review.
+Every step is a CLI command that edits a file, so the loop works the same in a
+terminal, in an agent session, or in a pull request review.
 
-## 1 — Propose
+## 1. Propose a change
 
 ```sh
 ./bin/fox scout new add-note-search
@@ -17,33 +17,42 @@ agent session, or in a pull request review.
 
 Writes `scouts/add-note-search/proposal.md`, `design.md` and `tasks.md`.
 
-The proposal states the why and the success criteria. The design states the
-approach, the decisions with their rejected alternatives, and — importantly —
-the assumptions. An assumption that is not written down is invisible to the next
-session, which will then invent a different one.
+The proposal states the reason and the success criteria. The design states the
+approach, the decisions with their rejected alternatives, and the assumptions.
+An assumption that is not written down is not visible to the next session.
 
-`tasks.md` is the checklist that becomes beads. Keep each item small enough to
-close in one sitting.
+`tasks.md` is the checklist that becomes tasks. Keep each item small enough to
+finish in one sitting.
 
-## 2 — Plan
+## 2. Plan the tasks
 
 ```sh
 ./bin/fox bead-new --scope "src/**,test/**" \
     --require-test-first "Add keyword search to the notes store"
 
-./bin/fox bead-new "Expose search in the CLI" --dep bd-7f3a91
+./bin/fox bead-new "Expose search in the CLI"
 ```
 
-Appends to `.beads/issues.jsonl`. Flags attach the guards at creation time:
+Appends one JSON object to `.beads/issues.jsonl`. Flags attach guards at
+creation time:
 
 | Flag | Effect |
 |---|---|
-| `--scope <glob,…>` | `scope check` flags staged files outside these paths |
+| `--dep <id>[,<id>]` | The task is not ready until every listed id is closed |
+| `--scope <glob,…>` | `scope check` lists staged files outside these paths |
 | `--require-evidence` | `close` refuses without `--evidence` |
 | `--require-test-first` | `close` refuses without `--test-evidence` |
-| `--dep <id>` | Readiness waits for that task to close |
+| `--owner <name>` | Records an owner on the task |
 
-## 3 — Claim
+`--dep` writes the `deps` array on the task line:
+
+```json
+{"id":"bd-2c8de4","title":"Expose search in the CLI","deps":["bd-bea1a7"],"status":"open", ...}
+```
+
+`./bin/fox ready` then leaves that task out until `bd-bea1a7` is closed.
+
+## 3. Claim a task
 
 ```sh
 ./bin/fox ready            # tasks with every dep closed
@@ -51,14 +60,13 @@ Appends to `.beads/issues.jsonl`. Flags attach the guards at creation time:
 ./bin/fox release bd-7f3a91  # put it back if you stop
 ```
 
-Claiming records an assignee and re-installs the git hooks if they went missing
-or stale, so enforcement is live whenever someone picks up work.
+Claiming records an assignee and re-installs the Git hooks if they are missing or
+out of date.
 
-Claims are **advisory and local** — they coordinate within one checkout, not
-across branches, worktrees or clones. That limitation is deliberate: a lock
-server would be infrastructure, and the real backstop is Git.
+Claims are local to one checkout. They do not coordinate across branches,
+worktrees or clones; Git handles that.
 
-## 4 — Checkpoint
+## 4. Record progress
 
 ```sh
 ./bin/fox checkpoint add-note-search step-2 ok
@@ -66,26 +74,26 @@ server would be infrastructure, and the real backstop is Git.
 ./bin/fox resume
 ```
 
-Long tasks die mid-way: context windows fill, sessions drop, someone closes the
-laptop. A checkpoint records where the work actually stopped, so `resume` picks
-up there instead of restarting from the proposal.
+Long tasks get interrupted: context windows fill, sessions drop. A checkpoint
+records which step finished, so `resume` can report it instead of restarting
+from the proposal.
 
-## 5 — Prove
+## 5. Close against evidence
 
 ```sh
-./bin/fox close bd-7f3a91 --test-evidence "npm test -> 5 passed"
+./bin/fox close bd-bea1a7 --test-evidence "npm test -> 5 passed"
 ./bin/fox close bd-91b0ff --evidence "https://link-to-proof"
-./bin/fox scope check        # usually wired to pre-commit
+./bin/fox scope check        # also run by the pre-commit hook
 ```
 
-Closing is where most trackers quietly lie. FOX makes it a gate:
+Closing behaviour:
 
-- a gated bead cannot close without satisfying its gate;
-- `scope check` compares staged files against the claimed bead's `--scope`;
-- `./bin/fox test` must pass before you commit;
-- `--force` exists, is logged, and shows up in the record as an exception.
+- a gated task cannot close until its gate is satisfied;
+- `scope check` compares staged files against the claimed task's `--scope`;
+- `./bin/fox test` should pass before you commit;
+- `--force` overrides a gate and is written to the task record.
 
-## 6 — Wrap
+## 6. Regenerate and hand off
 
 ```sh
 ./bin/fox sync
@@ -94,9 +102,9 @@ Closing is where most trackers quietly lie. FOX makes it a gate:
 ```
 
 `sync` regenerates the derived documents — `TRAILS.md`, `REPO_MAP.md`, the sprint
-digest, and the README status strip — from the files, so they cannot drift from
-the truth. `handoff` writes one file summarising state for whoever picks this up.
-The session log adds the reasoning that generated views cannot express.
+digest, the dashboard data and the README status block — from the repository
+files. `handoff` writes `HANDOFF.md`, a summary of current state. The session log
+records reasoning that the generated files do not contain.
 
 ## Gates
 
@@ -130,12 +138,12 @@ claim is described as advisory rather than authoritative.
 
 ## When a hook rejects a commit
 
-Read the message; it is one of: a secret-shaped line, a file outside the claimed
-scope, or a failing test. Fix the cause.
+The message names one of three causes: a secret-shaped line, a file outside the
+claimed scope, or a failing test. Fix the cause.
 
-The escape hatches exist for genuine false positives (`FOX_ALLOW_SECRET=1`,
-`FOX_ALLOW_OUT_OF_SCOPE=1`) and they are visible in the pull request. Using them
-as a routine is the anti-pattern the den names `closing on say-so`.
+The overrides exist for false positives (`FOX_ALLOW_SECRET=1`,
+`FOX_ALLOW_OUT_OF_SCOPE=1`) and appear in the pull request. Using them routinely
+removes the check.
 
 ## Sprint cadence
 

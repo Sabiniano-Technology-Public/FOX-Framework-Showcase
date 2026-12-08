@@ -1,65 +1,59 @@
 # Concepts
 
-FOX has a small vocabulary, and each word maps to a file you can open. This page
-is the map.
+Each FOX term is the name of a file or folder in the repository. This page maps
+the terms to those files.
 
 ## Why files
 
-Every piece of orchestration state is Markdown, YAML, JSON or JSONL inside the
-repository. That single decision buys the rest:
+All state is Markdown, YAML, JSON or JSONL inside the repository. That choice has
+three consequences:
 
-- **A plan change is a diff** with an author, a date and a review.
-- **Nothing needs to run** for a human or an agent to read the plan.
-- **Forking or archiving the repo** carries the entire project history with it.
-- **No credentials to distribute**, and no service whose outage blocks work.
+- A change to the plan is a diff, with an author, a date and a review.
+- A human or an agent can read the plan without running anything.
+- Forking or archiving the repository carries the project history with it.
 
-The cost is honest too: concurrent edits collide in Git. FOX treats that merge
-conflict as the coordination mechanism (see [workflow](workflow.md#when-two-agents-collide)).
+The trade-off is that concurrent edits collide in Git. FOX uses that merge
+conflict as its coordination mechanism (see [workflow](workflow.md#when-two-agents-collide)).
 
 ## The vocabulary
 
-| FOX term | File | What it is | Inspired by |
+| Term | File | Contents | Comparable convention |
 |---|---|---|---|
-| **The den** | `THE_DEN.md` | Global, rarely-changed rules every agent must follow | Spec Kit's `constitution.md` |
-| **Track** | `tracks/<name>.md` | A living spec: what the system does *today* | OpenSpec's `specs/` |
-| **Scout** | `scouts/<slug>/{proposal,design,tasks}.md` | A proposed change: why, how, and the work it implies | OpenSpec's `changes/` |
-| **Bead** | `.beads/issues.jsonl` | One task in a dependency-aware graph | Beads |
-| **Lore** | `lore/0001-<slug>.md` | A numbered architecture decision record | MADR |
-| **Sprint** | `sprints/sprint-NN.md` | Scope plus token and USD budgets for a timebox | — |
-| **Source** | `evidence/sources.jsonl` | A numbered, tiered provenance record for a claim | — |
+| **Repo rules** | `THE_DEN.md` | Rarely-changed rules every agent follows | Spec Kit's `constitution.md` |
+| **Track** | `tracks/<name>.md` | Current behaviour of one capability area | OpenSpec's `specs/` |
+| **Scout (change proposal)** | `scouts/<slug>/{proposal,design,tasks}.md` | A proposed change: reason, approach, work | OpenSpec's `changes/` |
+| **Bead (task)** | `.beads/issues.jsonl` | One task in a dependency graph | Beads |
+| **Lore (decision record)** | `lore/0001-<slug>.md` | A numbered architecture decision | MADR |
+| **Sprint** | `sprints/sprint-NN.md` | Scope plus token and USD budgets | — |
+| **Source** | `evidence/sources.jsonl` | A numbered, tiered record of a claim's provenance | — |
 | **Discrepancy** | `evidence/discrepancies.jsonl` | Two sources disagreeing; open until reconciled | — |
 | **Gap** | `risk/gaps.jsonl` | A known risk or unproven assumption, with an owner | — |
-| **Authority** | `authority/register.jsonl` | Cross-repo "which repo is canonical for this subject" | — |
-| **Session** | `sessions/<agent>/<date>.md` | Dated, redacted narrative of what happened and why | — |
-| **Trails** | `TRAILS.md` | Generated status strip | — |
+| **Authority** | `authority/register.jsonl` | Which repository is canonical for a subject | — |
+| **Session** | `sessions/<agent>/<date>.md` | Dated, redacted notes on what happened and why | — |
+| **Trails** | `TRAILS.md` | Generated status summary | — |
 
-## The den
+## `THE_DEN.md` — repository rules
 
-`THE_DEN.md` is the supreme-law file: licensing allow/deny lists, the stack
-rules, spec discipline, task discipline, budget discipline, and the named
-anti-patterns an agent is expected to avoid by name (`scope creep`, `silent
-assumptions`, `bloated diffs`, `unverified "it works"`, `closing on say-so`).
+`THE_DEN.md` holds the rules: licensing allow/deny lists, stack constraints,
+change and task discipline, budget discipline, and named anti-patterns (`scope
+creep`, `silent assumptions`, `bloated diffs`, `unverified "it works"`).
 
-It changes rarely and deliberately. Edits to it are themselves a decision worth
-a `lore/` record.
+It changes rarely. Changing a rule is itself worth a `lore/` record.
 
-## Tracks vs scouts
+## Current specs vs change proposals
 
-The distinction that keeps specs from rotting:
+- **`tracks/` describes what exists.** One file per capability area. It is
+  accurate when it matches the code, and it is updated when work ships.
+- **`scouts/` describes a proposed change.** One folder per change, containing
+  `proposal.md` (reason), `design.md` (approach, assumptions, rejected
+  alternatives) and `tasks.md` (the checklist that becomes tasks).
 
-- **`tracks/` describes the present.** One file per capability area. If the code
-  matches it, it is accurate. When work ships, the track is updated.
-- **`scouts/` describes a proposed future.** One folder per change, containing
-  `proposal.md` (why), `design.md` (how, plus assumptions and rejected
-  alternatives) and `tasks.md` (the checklist that maps to beads).
+When a change ships, its outcome goes into the track and the proposal folder is
+archived. That keeps `scouts/` to work in progress.
 
-A scout that ships is folded into its track and archived. A repo where every
-scout is open is a repo with a plan and no delivery; a repo with no scouts and
-no changes is a repo nobody is working on.
+## The task graph (`.beads/issues.jsonl`)
 
-## Beads: the task graph
-
-A bead is one line in `.beads/issues.jsonl`:
+Each task is one line:
 
 ```json
 {"id":"bd-2c8de4","title":"Expose search in the CLI","status":"open",
@@ -67,18 +61,18 @@ A bead is one line in `.beads/issues.jsonl`:
  "assignee":null,"created":"2026-12-08T02:14:38.507Z","updated":"2026-12-08T02:14:38.507Z"}
 ```
 
-`deps` is what makes the graph useful: **readiness is derived**. A task is ready
-when every id in `deps` is closed. `./bin/fox ready` is that query; it is not a
-label someone remembered to update.
+Readiness is computed from `deps`: a task is ready when every id in `deps` is
+closed. `./bin/fox ready` runs that query, so readiness is not a label someone
+has to update by hand.
 
-Statuses move through `open` → `in_progress` → `closed` (plus a hold state), and
-closing can be gated by evidence, test results or scope — see
-[guardrails](workflow.md#gates).
+A task moves through `open` → `in_progress` → `closed`, with a hold state
+available. Closing can be gated on evidence, a test result or file scope — see
+[gates](workflow.md#gates).
 
-## Lore: decisions that supersede decisions
+## Decision records (`lore/`)
 
-An ADR is written when a decision reverses or supersedes an earlier one, or when
-a choice will be expensive to revisit. Not for every implementation detail.
+A decision record is written when a decision reverses an earlier one, or when a
+choice would be expensive to revisit. Not for every implementation detail.
 
 Each record is numbered (`lore/0001-…md`), dated, and states context, decision,
 consequences (including the bad ones) and the alternatives rejected. Because the
@@ -87,7 +81,7 @@ confirmed recently, and `lore review <id>` records that they still hold.
 
 ## Evidence, gaps and authority
 
-Three registers that answer questions "done" cannot:
+Three optional registers cover questions that task status cannot answer:
 
 **Sources** — for claims that could be wrong ("the cluster has three nodes",
 "the backup runs nightly"). Each has an id and a precedence tier:
@@ -104,8 +98,8 @@ silently choosing. It stays open until someone reconciles it, with the
 resolution kept alongside.
 
 **Gaps** — a known exposure: a risk, an unproven assumption, a missing capability.
-It has a severity, an owner and a closure plan, and it is deliberately *not* a
-task: a gap is information, a bead is a commitment.
+It has a severity, an owner and a closure plan. Gaps are tracked separately from
+tasks so that "known" is not confused with "scheduled".
 
 **Authority** — when several repos could each claim to be the source of truth
 for a subject, the register says which one wins, so an agent defers instead of
@@ -113,19 +107,20 @@ duplicating or contradicting.
 
 ## Sessions
 
-`sessions/<agent>/<date>.md` is the narrative layer: what was attempted, what
-was decided, what is still open. It complements `HANDOFF.md`, which is generated
-and only describes state.
+`sessions/<agent>/<date>.md` records what was attempted, what was decided and
+what is still open. It complements `HANDOFF.md`, which is generated and only
+describes current state.
 
-Sessions are not a place for secrets. Redaction happens on write, but the rule is
-simple: if it is a credential, it belongs in a secret manager, not in Git.
+Session notes are redacted on write, but they are still committed: credentials
+belong in a secret manager, not in Git.
 
-## What FOX is not
+## What FOX does not do
 
-- **Not a project management UI.** There is a terminal dashboard (`./bin/fox tui`)
+- **No project-management UI.** There is a terminal dashboard (`./bin/fox tui`)
   and an optional read-only Pages view; neither is required.
-- **Not an agent.** It does not write your code; it makes the state an agent
-  needs to write it well explicit.
-- **Not a stack choice.** Nothing assumes a language, a cloud or a CI provider.
-  The one runtime requirement is Node, because the CLI is a single Node script.
-- **Not a lock server.** Claims are advisory and local; Git is the backstop.
+- **It does not write your code.** It records the state an agent needs to write
+  it consistently.
+- **No stack assumptions.** Nothing assumes a language, a cloud or a CI provider.
+  The only runtime requirement is Node, because the CLI is a single Node script.
+- **No lock server.** Claims are local and advisory; Git is what coordinates
+  branches.

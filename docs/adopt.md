@@ -1,7 +1,7 @@
 # Adopting FOX
 
-FOX is adopted into a repository you already have. It is additive: nothing of
-yours is removed, and every change lands on one branch you can review.
+FOX is added to a repository you already have. The change is additive: no file of
+yours is removed, and everything lands on one branch you can review.
 
 ## Requirements
 
@@ -44,7 +44,8 @@ delete the branch and forget about it.
 Your existing tracker does not need to be abandoned by hand.
 
 ```sh
-curl … | sh -s -- --yes --import-tasks TODO.md --import-gaps GAPS.md
+curl -fsSL -o install.sh https://raw.githubusercontent.com/Sabiniano-Technology-Public/FOX-Framework-Public/main/install.sh
+sh install.sh --yes --import-tasks TODO.md --import-gaps GAPS.md
 ```
 
 | Flag | Reads | Produces |
@@ -102,18 +103,18 @@ state. It is off by default; nothing in the loop depends on it.
 | 4 | Propose one small change as a scout; take it through claim → close |
 | 5 | Run `./bin/fox sync`, read `TRAILS.md`, and adjust the rules that annoyed you |
 
-By the end of the week the repo answers "what is planned, what is blocked, what
-is proven, and who decided what" without anyone being asked.
+After that week `TRAILS.md` reports what is planned, what is blocked and what is
+proven, and `lore/` holds the decisions with their rejected alternatives.
 
-## What FOX will not do
+## What FOX does not do
 
-- **It will not review your code.** It makes the state reviewable.
-- **It will not lock across machines.** Claims are local and advisory; Git's
-  merge conflict on the task graph is the real coordination.
-- **It will not host anything.** Files in Git, a single Node script, and your
-  own CI is the whole footprint.
-- **It will not decide your architecture.** It makes the decision, and its
-  rejected alternatives, a numbered record instead of a memory.
+- **It does not review code.** It records state in a reviewable form.
+- **It does not lock across machines.** Claims are local and advisory; a merge
+  conflict on the task graph is the coordination.
+- **It does not host anything.** Files in Git, one Node script and your own CI
+  are the whole footprint.
+- **It does not choose an architecture.** It records the chosen option and the
+  rejected ones.
 
 ## Getting the framework
 
