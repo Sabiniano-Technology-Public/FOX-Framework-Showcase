@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FOX — Focus Orchestration &amp; eXecution</title>
+<meta name="description" content="FOX is a zero-install, spec-driven orchestration framework for projects worked on by humans and multiple AI coding agents. Specs, tasks, decisions, evidence and guardrails as plain files in Git.">
+<meta name="theme-color" content="#0b0f19">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="canonical" href="https://sabiniano-technology-public.github.io/FOX-Framework-Public/">
+<link rel="stylesheet" href="assets/site.css">
+<meta property="og:title" content="FOX — Focus Orchestration &amp; eXecution">
+<meta property="og:description" content="Zero-install, spec-driven project and AI-agent orchestration. Plain files in Git: specs, a dependency-aware task graph, decisions, evidence, guardrails.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sabiniano-technology-public.github.io/FOX-Framework-Public/">
+<meta property="og:image" content="https://sabiniano-technology-public.github.io/FOX-Framework-Public/assets/logo.png">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">
+      <img class="brand-mark" src="assets/logo.png" alt="" width="72" height="47" decoding="async">
+      <span>FOX<small>Focus Orchestration &amp; eXecution</small></span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
+    <nav class="nav-links" id="nav-links" aria-label="Sections">
+      <a href="#problem">Why</a>
+      <a href="#loop">The loop</a>
+      <a href="#anatomy">Anatomy</a>
+      <a href="#guardrails">Guardrails</a>
+      <a href="#quickstart">Quickstart</a>
+      <a href="https://github.com/Sabiniano-Technology-Public/FOX-Framework-Public/blob/main/docs/concepts.md">Docs</a>
+      <a class="nav-cta" href="https://github.com/xgrayfoxss21/FOX-Framework---Focus-Orchestration-eXecution">Framework →</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div id="top"></div>
+
+  <!-- ── hero ───────────────────────────────────────────────────────── -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Zero-install · Pure Git · MIT</p>
+        <h1>Stop re-explaining your project to <em>every AI agent</em>.</h1>
+        <p class="lede">
+          FOX keeps the plan where the code already lives: specs, a dependency-aware
+          task graph, numbered decisions, evidence and risk registers, and one
+          operating manual every agent reads. Markdown, YAML, JSONL. No database,
+          no server, no npm install.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#quickstart">Adopt it in 3 commands</a>
+          <a class="btn btn-ghost" href="https://github.com/Sabiniano-Technology-Public/FOX-Framework-Public/blob/main/docs/workflow.md">Read the loop</a>
+        </div>
+        <ul class="badges">
+          <li>git + node 18</li>
+          <li>0 dependencies</li>
+          <li>reviewable diffs</li>
+          <li>MCP-ready</li>
+          <li>v0.1 · early build</li>
+        </ul>
+      </div>
+
+      <div class="terminal" aria-label="Example FOX session">
+        <div class="terminal-bar">
+          <span class="dot red"></span><span class="dot amber"></span><span class="dot green"></span>
+          <span>~/your-repo</span>
+        </div>
+        <pre><span class="prompt">$</span> <span class="cmd">./bin/fox ready</span>
+<span class="out">bd-7f3a91  high    Add keyword search to the notes store</span>
+<span class="out">bd-1a4c05  normal  Replace the sample project with your own</span>
+
+<span class="prompt">$</span> <span class="cmd">./bin/fox claim bd-7f3a91</span>
+<span class="ok">claimed by claude-code · hooks healthy · scope src/**,test/**</span>
+
+<span class="prompt">$</span> <span class="cmd">npm test</span>
+<span class="ok">✔ 5 passing</span>
+
+<span class="prompt">$</span> <span class="cmd">./bin/fox close bd-7f3a91 --test-evidence "npm test -&gt; 5 passed"</span>
+<span class="ok">closed · evidence recorded in evidence/sources.jsonl</span>
+
+<span class="prompt">$</span> <span class="cmd">./bin/fox sync &amp;&amp; ./bin/fox handoff</span>
+<span class="hi">TRAILS.md · REPO_MAP.md · HANDOFF.md regenerated</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── problem ────────────────────────────────────────────────────── -->
+  <section id="problem">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">The problem</p>
+        <h2>Agents are fast. Project memory is not.</h2>
+        <p>Every new session starts with a blank context window, so the plan gets
+        rebuilt from memory — differently each time. FOX moves that memory into
+        files that are versioned, reviewable and shared by every tool.</p>
+      </div>
+      <div class="grid-3">
+        <article class="card reveal">
+          <span class="index">01</span>
+          <h3>Context dies with the session</h3>
+          <p>What was decided, what was tried, what is still blocked — all gone when the window closes. The next agent re-derives it, or guesses.</p>
+        </article>
+        <article class="card reveal">
+          <span class="index">02</span>
+          <h3>The plan lives in a chat</h3>
+          <p>A todo list in a conversation is invisible to the reviewer, the next agent, and you in three weeks. It cannot be diffed, so it cannot be trusted.</p>
+        </article>
+        <article class="card reveal">
+          <span class="index">03</span>
+          <h3>"Done" is an opinion</h3>
+          <p>Without a recorded test result, a source or a scope, "it works" is a claim. Six weeks later nobody can tell which claims held.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── the loop ───────────────────────────────────────────────────── -->
+  <section id="loop">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">How it works</p>
+        <h2>One loop, six moves, all on disk.</h2>
+        <p>Pick a step to see the command and the file it writes. Nothing here is a
+        service call — each move edits a file you can open, review and revert.</p>
+      </div>
+
+      <div class="loop">
+        <div class="steps" role="tablist" aria-label="The FOX loop">
+          <button class="step" role="tab" data-step="1" aria-selected="true">
+            <span class="n">1</span><span><strong>Propose</strong><em>a written why</em></span>
+          </button>
+          <button class="step" role="tab" data-step="2" aria-selected="false">
+            <span class="n">2</span><span><strong>Plan</strong><em>beads with dependencies</em></span>
+          </button>
+          <button class="step" role="tab" data-step="3" aria-selected="false">
+            <span class="n">3</span><span><strong>Claim</strong><em>one agent, one task</em></span>
+          </button>
+          <button class="step" role="tab" data-step="4" aria-selected="false">
+            <span class="n">4</span><span><strong>Checkpoint</strong><em>survive a dropped session</em></span>
+          </button>
+          <button class="step" role="tab" data-step="5" aria-selected="false">
+            <span class="n">5</span><span><strong>Prove</strong><em>gated close</em></span>
+          </button>
+          <button class="step" role="tab" data-step="6" aria-selected="false">
+            <span class="n">6</span><span><strong>Wrap</strong><em>sync + handoff</em></span>
+          </button>
+        </div>
+
+        <div class="panel" data-panel="1">
+          <h3>Propose — a scout, not a commit</h3>
+          <p class="panel-sub">A change starts as three short documents: why, how, and the tasks it implies.</p>
+          <ul class="does">
+            <li>Writes <code>scouts/&lt;slug&gt;/proposal.md</code>, <code>design.md</code>, <code>tasks.md</code></li>
+            <li>Designs are where assumptions become visible instead of implicit</li>
+            <li>Archived when it ships, so the folder means "in flight", not "history"</li>
+          </ul>
+          <div class="code-wrap">
+            <button class="copy" data-copy="c1">copy</button>
+            <pre class="code" id="c1"><span class="p">$</span> ./bin/fox scout new add-note-search
+created scouts/add-note-search/proposal.md
+created scouts/add-note-search/design.md
+created scouts/add-note-search/tasks.md</pre>
+          </div>
+        </div>
+
+        <div class="panel" data-panel="2" hidden>
+          <h3>Plan — the task graph</h3>
+          <p class="panel-sub">Tasks are JSON lines with real dependencies. Readiness is derived, not asserted.</p>
+          <ul class="does">
+            <li>Appends to <code>.beads/issues.jsonl</code> — one object per task</li>
+            <li><code>deps</code> gate readiness: no task starts before its dependencies close</li>
+            <li><code>--scope</code> and <code>--require-evidence</code> attach the guards at creation time</li>
+          </ul>
+          <div class="code-wrap">
+            <button class="copy" data-copy="c2">copy</button>
+            <pre class="code" id="c2"><span class="p">$</span> ./bin/fox bead-new --scope "src/**,test/**" \
+    --require-test-first "Add keyword search to the notes store"
+bd-7f3a91  Add keyword search to the notes store  (ready)
+
+{"id":"bd-7f3a91","title":"Add keyword search to the notes store",
+ "status":"open","deps":[],"scout":"add-note-search",
+ "priority":"high","assignee":null, ...}</pre>
+          </div>
+        </div>
+
+        <div class="panel" data-panel="3" hidden>
+          <h3>Claim — say who is working</h3>
+          <p class="panel-sub">Claims are advisory and local. Git is the backstop, not a lock server.</p>
+          <ul class="does">
+            <li>Re-installs git hooks if they went missing or stale</li>
+            <li>Two branches can still claim the same task — the merge conflict on the graph is the signal</li>
+            <li>Stop early? <code>./bin/fox release &lt;id&gt;</code> puts it back in the pool</li>
+          </ul>
+          <div class="code-wrap">
+            <button class="copy" data-copy="c3">copy</button>
+            <pre class="code" id="c3"><span class="p">$</span> ./bin/fox claim bd-7f3a91
+claimed bd-7f3a91 by claude-code
+hooks: healthy
+scope: src/**,test/**</pre>
+          </div>
+        </div>
+
+        <div class="panel" data-panel="4" hidden>
+          <h3>Checkpoint — resumable work</h3>
+          <p class="panel-sub">A long task that dies mid-way should cost a resume, not a restart.</p>
+          <ul class="does">
+            <li>Records step outcomes against the scout</li>
+            <li><code>./bin/fox resume</code> reports where the work actually stopped</li>
+            <li>Cheap enough to do at every meaningful boundary</li>
+          </ul>
+          <div class="code-wrap">
+            <button class="copy" data-copy="c4">copy</button>
+            <pre class="code" id="c4"><span class="p">$</span> ./bin/fox checkpoint add-note-search step-2 ok
+step-2 ok · add-note-search · 2026-12-08T02:31:07Z
+
+<span class="p">$</span> ./bin/fox resume
+add-note-search: step-2 ok → next: step-3 (wire the CLI)</pre>
+          </div>
+        </div>
+
+        <div class="panel" data-panel="5" hidden>
+          <h3>Prove — closing is a gate, not a feeling</h3>
+          <p class="panel-sub">Tasks created with a gate cannot be closed without satisfying it.</p>
+          <ul class="does">
+            <li><code>--test-evidence</code> records the command and its result</li>
+            <li><code>--evidence</code> links a source for claims that could be wrong</li>
+            <li><code>./bin/fox scope check</code> refuses staged files outside the task's scope</li>
+            <li><code>--force</code> exists, is logged, and is not the normal path</li>
+          </ul>
+          <div class="code-wrap">
+            <button class="copy" data-copy="c5">copy</button>
+            <pre class="code" id="c5"><span class="p">$</span> ./bin/fox close bd-7f3a91 --test-evidence "npm test -> 5 passed"
+closed bd-7f3a91
+evidence: npm test -> 5 passed
+source:   S-003 (live_read)</pre>
+          </div>
+        </div>
+
+        <div class="panel" data-panel="6" hidden>
+          <h3>Wrap — leave the repo louder than you found it</h3>
+          <p class="panel-sub">Generated views are derived from the files, so they cannot rot separately.</p>
+          <ul class="does">
+            <li><code>sync</code> rewrites <code>TRAILS.md</code>, <code>REPO_MAP.md</code>, the digest and the README status strip</li>
+            <li><code>handoff</code> writes one file summarising state for the next session</li>
+            <li>A dated entry in <code>sessions/&lt;agent&gt;/&lt;date&gt;.md</code> says what happened and why</li>
+          </ul>
+          <div class="code-wrap">
+            <button class="copy" data-copy="c6">copy</button>
+            <pre class="code" id="c6"><span class="p">$</span> ./bin/fox sync
+synced: TRAILS.md, REPO_MAP.md, SPRINT_DIGEST.md, README strip
+
+<span class="p">$</span> ./bin/fox handoff
+HANDOFF.md written (1 file, 12 lines)</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── anatomy ────────────────────────────────────────────────────── -->
+  <section id="anatomy">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">Anatomy</p>
+        <h2>What actually gets committed.</h2>
+        <p>A FOX-governed repo is a normal repo with a few more folders. Here is the
+        shape, and four of the files, in full.</p>
+      </div>
+
+      <div class="anatomy">
+        <pre class="tree"><b>your-repo/</b>
+├─ <b>THE_DEN.md</b>            <span class="note">global laws</span>
+├─ <b>AGENTS.md</b>             <span class="note">every agent reads this</span>
+│  ├─ CLAUDE.md          <span class="note">mirror</span>
+│  ├─ GEMINI.md          <span class="note">mirror</span>
+│  └─ .github/…          <span class="note">mirror</span>
+├─ fox.config.yaml        <span class="note">licensing, budgets</span>
+├─ <span class="tag">tracks/</span>               <span class="note">living specs</span>
+├─ <span class="tag">scouts/</span>               <span class="note">proposed changes</span>
+│  └─ add-note-search/
+│     ├─ proposal.md
+│     ├─ design.md
+│     └─ tasks.md
+├─ <b>.beads/issues.jsonl</b>   <span class="note">task graph</span>
+├─ <span class="tag">lore/</span>                 <span class="note">decisions (ADR)</span>
+├─ <span class="tag">sprints/</span>              <span class="note">budgets + scope</span>
+├─ <span class="tag">evidence/</span>             <span class="note">provenance</span>
+├─ <span class="tag">risk/</span>                 <span class="note">gaps</span>
+├─ <span class="tag">authority/</span>            <span class="note">who is canonical</span>
+├─ <span class="tag">sessions/</span>             <span class="note">narrative logs</span>
+├─ <b>TRAILS.md</b>             <span class="note">generated</span>
+├─ <b>REPO_MAP.md</b>           <span class="note">generated</span>
+└─ <b>COMMANDS.md</b>           <span class="note">real commands</span></pre>
+
+        <div>
+          <div class="tabs" role="tablist" aria-label="Example files">
+            <button class="tab" role="tab" data-tab="den" aria-selected="true">THE_DEN.md</button>
+            <button class="tab" role="tab" data-tab="bead" aria-selected="false">issues.jsonl</button>
+            <button class="tab" role="tab" data-tab="lore" aria-selected="false">lore/0001</button>
+            <button class="tab" role="tab" data-tab="reg" aria-selected="false">risk + evidence</button>
+          </div>
+
+          <div class="tab-panel" data-tabpanel="den">
+            <pre class="code"># THE DEN — Global Laws &amp; Guardrails
+
+## 3. Spec discipline
+- No production code change without an open scout
+  describing the why, the how and the tasks.
+- `tracks/` describes the present; `scouts/` describes
+  a proposed future. When a scout ships, fold the
+  outcome into the track and archive the scout.
+- A decision that reverses an earlier one gets a
+  numbered record in `lore/`, referencing the record
+  it supersedes.
+
+## 4. Task discipline
+- All work is a task in `.beads/issues.jsonl`.
+  Claim before starting; release if you stop.
+- Dependencies are real: a task is not ready until
+  every id in its `deps` is closed.</pre>
+            <p class="why">Six or eight sections, edited rarely. If a rule in here needs to move, that is itself a decision worth recording.</p>
+          </div>
+
+          <div class="tab-panel" data-tabpanel="bead" hidden>
+            <pre class="code">{"id":"bd-7f3a91",
+ "title":"Add keyword search to the notes store",
+ "status":"in_progress",
+ "deps":[],
+ "scout":"add-note-search",
+ "priority":"high",
+ "assignee":"claude-code",
+ "created":"2026-12-08T02:14:02.104Z",
+ "updated":"2026-12-08T02:16:41.882Z"}
+{"id":"bd-2c8de4",
+ "title":"Expose search in the CLI",
+ "status":"open",
+ "deps":["bd-7f3a91"],
+ "scout":"add-note-search", ...}</pre>
+            <p class="why">One JSON object per line. A merge conflict here means two branches moved the plan at once — resolve it deliberately, never by keeping both sides.</p>
+          </div>
+
+          <div class="tab-panel" data-tabpanel="lore" hidden>
+            <pre class="code"># 0001 — Keep project state as plain files in Git
+
+- **Status:** accepted
+- **Date:** 2026-12-08
+- **Supersedes:** —
+
+## Context
+Several agents, three operating systems, no service to run.
+Every centralised tracker we tried became infrastructure.
+
+## Decision
+Markdown, YAML, JSON and JSONL in the repo, one zero-dependency
+script to validate and derive documents from them.
+
+## Consequences
++ Plan changes are reviewable diffs with an author and a date.
++ Forking or archiving the repo carries the whole project with it.
+− Concurrent edits collide in Git; that conflict is the mechanism.</pre>
+            <p class="why">Numbered, dated, and honest about the cost. <code>./bin/fox lore stale --days 90</code> surfaces the ones nobody has re-read.</p>
+          </div>
+
+          <div class="tab-panel" data-tabpanel="reg" hidden>
+            <pre class="code">// risk/gaps.jsonl
+{"id":"G-001",
+ "gap":"Case folding is not locale-aware",
+ "consequence":"Non-English notes may miss matches",
+ "severity":"medium","owner":"@maintainer",
+ "status":"open","closure_plan":"Use Intl.Collator if it ships"}
+
+// evidence/sources.jsonl
+{"id":"S-001",
+ "claim":"`node --test` runs the full suite with no deps",
+ "tier":"live_read",
+ "source":"npm test, locally, 2026-12-08"}
+
+// authority/register.jsonl
+{"subject":"notes CLI behaviour","canonical_repo":"this repo",
+ "note":"tracks/notes-cli.md is the only description"}</pre>
+            <p class="why">A gap is a known risk, not a unit of work. Evidence has a precedence order: live read beats a dated result beats a runbook beats a conversation.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── guardrails ─────────────────────────────────────────────────── -->
+  <section id="guardrails">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">Guardrails</p>
+        <h2>Opt-in gates that fail closed.</h2>
+        <p>Each one is a flag on a task or a hook on the repo. Nothing is enforced
+        retroactively, and every bypass is visible in history.</p>
+      </div>
+      <div class="grid-3">
+        <div class="gate reveal">
+          <h3>Evidence gate</h3>
+          <code>--require-evidence</code>
+          <p>Closing needs a link or a note. "It works" stops being a valid close reason.</p>
+        </div>
+        <div class="gate reveal">
+          <h3>Test-first gate</h3>
+          <code>--require-test-first</code>
+          <p>Close with a recorded command and result, or do not close.</p>
+        </div>
+        <div class="gate reveal">
+          <h3>Scope gate</h3>
+          <code>--scope "src/**,docs/*.md"</code>
+          <p>Staged files outside the task's paths are flagged before they ride along in a commit.</p>
+        </div>
+        <div class="gate reveal">
+          <h3>Secret hooks</h3>
+          <code>pre-commit · pre-push</code>
+          <p>API-key and private-key shaped lines are blocked, including in outgoing commits you did not author.</p>
+        </div>
+        <div class="gate reveal">
+          <h3>Decision staleness</h3>
+          <code>lore stale --days 90</code>
+          <p>Architecture nobody has re-read in a quarter shows up instead of quietly drifting.</p>
+        </div>
+        <div class="gate reveal">
+          <h3>Budget guardrails</h3>
+          <code>sprints/</code>
+          <p>Token and USD budgets per sprint. At the degrade threshold, stop starting new work and report the overrun.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── agents ─────────────────────────────────────────────────────── -->
+  <section class="tight" id="agents">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">Multi-agent</p>
+        <h2>One manual. Every tool.</h2>
+        <p><code>AGENTS.md</code> is the single source; the per-tool files are mirrors,
+        so Claude Code and Copilot cannot quietly disagree. <code>./bin/fox mcp setup</code>
+        also writes ready-to-copy MCP configs so agents call FOX as tools instead of
+        shelling out.</p>
+      </div>
+      <ul class="chips reveal">
+        <li>Claude Code<span>CLAUDE.md</span></li>
+        <li>Codex<span>AGENTS.md</span></li>
+        <li>Gemini CLI<span>GEMINI.md</span></li>
+        <li>Cursor<span>.cursor rules</span></li>
+        <li>GitHub Copilot<span>copilot-instructions</span></li>
+        <li>Qwen<span>QWEN.md</span></li>
+        <li>OpenCode<span>MCP config</span></li>
+        <li>Windsurf<span>.windsurfrules</span></li>
+        <li>Junie<span>guidelines.md</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ── quickstart ─────────────────────────────────────────────────── -->
+  <section id="quickstart">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">Quickstart</p>
+        <h2>Adopt it in your repo.</h2>
+        <p>Requirements: <code>git</code> and Node.js 18+. The installer shows a plan
+        first, applies on a new branch (<code>fox/bootstrap</code>), and never
+        overwrites your files. It can be undone.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="reveal">
+          <div class="code-wrap">
+            <button class="copy" data-copy="q1">copy</button>
+            <pre class="code" id="q1"><span class="c"># 1 · adopt (plans first, asks before writing)</span>
+<span class="p">$</span> &#99;url -fsSL https://raw.githubusercontent.com/xgrayfoxss21/FOX-Framework---Focus-Orchestration-eXecution/main/install.sh | sh
+
+<span class="c"># Windows PowerShell</span>
+<span class="p">&gt;</span> irm https://raw.githubusercontent.com/xgrayfoxss21/FOX-Framework---Focus-Orchestration-eXecution/main/install.ps1 | iex</pre>
+          </div>
+        </div>
+        <div class="reveal">
+          <div class="code-wrap">
+            <button class="copy" data-copy="q2">copy</button>
+            <pre class="code" id="q2"><span class="c"># 2 · check the environment and see what is unblocked</span>
+<span class="p">$</span> ./bin/fox doctor
+<span class="p">$</span> ./bin/fox ready
+
+<span class="c"># 3 · propose, claim, prove, wrap</span>
+<span class="p">$</span> ./bin/fox scout new my-first-change
+<span class="p">$</span> ./bin/fox claim bd-xxxxxx
+<span class="p">$</span> ./bin/fox close bd-xxxxxx --evidence "link or note"
+<span class="p">$</span> ./bin/fox sync &amp;&amp; ./bin/fox handoff</pre>
+          </div>
+        </div>
+      </div>
+
+      <p class="reveal" style="color:var(--muted);font-size:15px;margin-top:18px">
+        Already have a tracker? <code>install.sh --yes --import-tasks TODO.md</code>
+        turns checklists and tables into tasks with their status, owners and ids kept,
+        and <code>--import-gaps GAPS.md</code> fills the risk register. Your original
+        files are never modified.
+      </p>
+    </div>
+  </section>
+
+  <!-- ── docs ───────────────────────────────────────────────────────── -->
+  <section id="docs">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="kicker">Docs</p>
+        <h2>Read it before you adopt it.</h2>
+      </div>
+      <div class="grid-3">
+        <a class="card doc-card reveal" href="https://github.com/Sabiniano-Technology-Public/FOX-Framework-Public/blob/main/docs/concepts.md">
+          <h3>Concepts</h3>
+          <p>The vocabulary: den, tracks, scouts, beads, lore, sprints, evidence, risk, authority, sessions.</p>
+          <span class="more">open →</span>
+        </a>
+        <a class="card doc-card reveal" href="https://github.com/Sabiniano-Technology-Public/FOX-Framework-Public/blob/main/docs/workflow.md">
+          <h3>The loop</h3>
+          <p>Propose → plan → claim → checkpoint → prove → wrap, with the gates and what each step writes.</p>
+          <span class="more">open →</span>
+        </a>
+        <a class="card doc-card reveal" href="https://github.com/Sabiniano-Technology-Public/FOX-Framework-Public/blob/main/docs/anatomy.md">
+          <h3>Repo anatomy</h3>
+          <p>Every folder and file explained, with the real formats for tasks, sources, gaps and decisions.</p>
+          <span class="more">open →</span>
+        </a>
+        <a class="card doc-card reveal" href="https://github.com/Sabiniano-Technology-Public/FOX-Framework-Public/blob/main/docs/cli.md">
+          <h3>CLI reference</h3>
+          <p>The commands that matter, grouped by what they are for, plus hooks and MCP setup.</p>
+          <span class="more">open →</span>
+        </a>
+        <a class="card doc-card reveal" href="https://github.com/Sabiniano-Technology-Public/FOX-Framework-Public/blob/main/docs/adopt.md">
+          <h3>Adopting FOX</h3>
+          <p>What bootstrap touches, what it refuses to touch, imports, upgrades and undo.</p>
+          <span class="more">open →</span>
+        </a>
+        <a class="card doc-card reveal" href="https://github.com/Sabiniano-Technology-Public/FOX-Org-Tamplate">
+          <h3>Org template</h3>
+          <p>A FOX-governed starting repo you can copy: governance files plus a tiny working example.</p>
+          <span class="more">use template →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <p><strong>FOX — Focus Orchestration &amp; eXecution.</strong> MIT licensed,
+      zero-install, and deliberately boring: the state is files, the history is Git,
+      the rules are readable.</p>
+      <p style="margin-top:10px">Early build (v0.1). Independent project — not
+      affiliated with Anthropic, OpenAI, Google, or Microsoft/GitHub.</p>
+    </div>
+    <div class="foot-links">
+      <a href="https://links.sabiniano.tech/">All my links →</a>
+      <a href="https://github.com/xgrayfoxss21">GitHub</a>
+      <a href="https://x.com/ShiySabiniano">X</a>
+      <a href="https://www.linkedin.com/in/shiy-sabiniano">LinkedIn</a>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/site.js" defer></script>
+</body>
+</html>
