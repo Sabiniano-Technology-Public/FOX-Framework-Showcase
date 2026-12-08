@@ -1,24 +1,21 @@
-# Tying FOX into an agent harness, not just tracking work on one
+# Using FOX's MCP server from an agent harness
 
-Most of this site is about using FOX to track work *on* a project. This page
-is about a different thing: letting an autonomous coding agent's own runtime
-read and drive FOX's task graph *while it runs*, not just have a human (or a
-chat session) consult `fox ready` between runs.
+The rest of this site covers tracking work with FOX. This page covers a related
+setup: an agent runtime reading and updating the task graph during a run, instead
+of a human or chat session calling `fox ready` between runs.
 
-## Why this works with zero new code on FOX's side
+## The server
 
-`mcp/fox-mcp.mjs` is already a zero-dependency stdio MCP server. It speaks
-plain newline-delimited JSON-RPC 2.0 — `initialize`, `tools/list`,
-`tools/call` — and exposes FOX's own engines as callable tools:
-`fox_ready_tasks`, `fox_claim_task`, `fox_release_task`, `fox_log_lore`,
-`fox_handoff`, `fox_create_scout`, and more (see [`cli.md`](cli.md) for the
-full list the CLI itself exposes; the MCP surface mirrors it).
+`mcp/fox-mcp.mjs` is a stdio MCP server with no dependencies. It speaks
+newline-delimited JSON-RPC 2.0 (`initialize`, `tools/list`, `tools/call`) and
+exposes the FOX operations as tools: `fox_ready_tasks`, `fox_claim_task`,
+`fox_release_task`, `fox_log_lore`, `fox_handoff`, `fox_create_scout`, and
+others. When a client asks for `resources/list` it also returns the read-only
+resources, such as `fox://den`, `fox://trails`, `fox://gaps` and
+`fox://stale-lore`.
 
-Any agent harness that can host an external tool over stdio — which is most
-of them, since MCP is explicitly designed for this — can point a server
-entry at this file and get FOX's task graph as native tools inside the
-agent's own context, with no changes to FOX and typically no changes to the
-harness either. The integration is one config line:
+Any harness that can start an external tool over stdio can point a server entry at
+this file. The configuration is one entry:
 
 ```jsonc
 // whatever your harness calls an MCP server list
@@ -28,42 +25,29 @@ harness either. The integration is one config line:
 }
 ```
 
-Once that's wired up, the agent can call `fox_ready_tasks` to see what's
-unblocked, `fox_claim_task` before starting one, and `fox_log_lore` the
-moment it reverses an earlier decision — all without shelling out to
-`./bin/fox` and without the harness author writing a single line of
-FOX-specific code.
+With that in place, the agent can call `fox_ready_tasks` to list unblocked work,
+`fox_claim_task` before starting a task, and `fox_log_lore` when it reverses an
+earlier decision, without shelling out to `./bin/fox`.
 
-## Taking it further: the agent as FOX's actual executor
+## Using a task as the run's goal
 
-The tool-access tier above is read/write access *from inside* a run, but the
-run itself still starts from a goal a human typed. The natural next step —
-if your harness has a durable, verification-gated run loop (checkpointing,
-a hard budget stop, and a real `verify_cmd` rather than trusting the model's
-self-report) — is to let a bead *be* the goal:
+With the setup above the agent has read and write access during a run, but the run
+still starts from a goal a human typed. If your harness has a verification step
+and a budget stop, the task can be the goal instead:
 
-1. Resolve the run's goal directly from `.beads/issues.jsonl` by id, instead
-   of free text.
-2. Auto-claim the bead at the start of the run (`fox_claim_task` or the
-   equivalent JSONL write).
-3. On a passing `verify_cmd`, close the bead with the verification output as
-   its acceptance evidence (`fox close --test-evidence "<command> -> <result>"`)
-   instead of a human closing it after the fact.
+1. Resolve the run's goal from `.beads/issues.jsonl` by id rather than free text.
+2. Claim the task at the start of the run (`fox_claim_task`, or the equivalent
+   write to the JSONL file).
+3. When the verification command passes, close the task with its output as the
+   test evidence (`fox close --test-evidence "<command> -> <result>"`).
 
-At that point the harness isn't a tool FOX merely tracks — it's the thing
-that actually works FOX's own task queue, with FOX's evidence gate (see
-[`concepts.md`](concepts.md)) enforced by something stronger than an
-honor system: a command that either passed or didn't.
+Step 3 is what makes the evidence gate meaningful: the recorded result is the
+output of a command, not the model's statement that it worked.
 
-## What this pattern doesn't require
+## What it requires
 
-- No new dependency in FOX — `mcp/fox-mcp.mjs` already exists and is part of
-  every bootstrap.
-- No fork of FOX — the harness-side change is entirely in the harness's own
-  config and (for the deeper tier) its own run-loop code.
-- No network service, no daemon, no auth — it's still a subprocess over
-  stdio, same as every other MCP server FOX or your harness might host.
-
-This is deliberately written as a pattern, not a product writeup: whatever
-headless, verification-gated agent runtime you're building, the stdio-MCP
-shape above is the whole interface.
+- No new dependency: `mcp/fox-mcp.mjs` ships with FOX and is present after
+  bootstrap.
+- No fork of FOX: the change is in the harness's config and, for the second
+  pattern, its run loop.
+- No network service, daemon or authentication: it is a subprocess over stdio.

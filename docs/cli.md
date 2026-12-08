@@ -3,8 +3,18 @@
 One entry point: `./bin/fox`. Run it with no arguments for the full command
 list and the flags of the installed version.
 
-Every command is idempotent enough to run twice, and most of them only touch the
-files described in [anatomy](anatomy.md).
+Most commands only touch the files described in [anatomy](anatomy.md), and
+re-running one is safe.
+
+## Setup
+
+| Command | What it does |
+|---|---|
+| `./bin/fox init` | Write the minimal set into a repository: `AGENTS.md`, `.beads/issues.jsonl`, `HANDOFF.md` and the git hooks |
+| `./bin/fox init --full` | Also write `tracks/`, `lore/`, `sprints/`, `evidence/`, `risk/` and `authority/` |
+| `./bin/fox init --modules lore,risk` | Write only the named modules |
+| `./bin/fox init --mirrors` | Also write the per-tool copies of `AGENTS.md` |
+| `./bin/fox enable <module>` / `enable --list` | Add one module later, or list them with a description each |
 
 ## Orient
 
@@ -14,7 +24,7 @@ files described in [anatomy](anatomy.md).
 | `./bin/fox ready` | List tasks whose dependencies are all closed |
 | `./bin/fox status <id> <state>` | Move a task: `planned`, `ready`, `open`, `in_progress`, `blocked`, `in_review`, `closed`, `hold` |
 | `./bin/fox tui` | Terminal dashboard |
-| `./bin/fox score` | 0–100 AI-readiness score for the repo |
+| `./bin/fox score` | Print the repo's readiness score (0–100) and the checks behind it |
 | `./bin/fox resume` | Where the last session actually stopped |
 
 ## Specs and tasks
@@ -30,10 +40,11 @@ files described in [anatomy](anatomy.md).
 | `./bin/fox sweep` | Repo-wide lint for governance drift |
 | `./bin/fox contract` | Check declared contracts |
 
-Common `bead-new` flags: `--dep <id>`, `--scope "src/**,test/**"`,
-`--require-evidence`, `--require-test-first`, `--priority`, `--owner`.
+Common `bead-new` flags: `--dep <id>[,<id>]` (repeatable), `--priority
+low|normal|high`, `--scope "src/**,test/**"`, `--require-evidence`,
+`--require-test-first`, `--owner <name>`, `--phase`, `--milestone`, `--slice`.
 Common `close` flags: `--evidence "<link or note>"`,
-`--test-evidence "<command -> result>"`, `--force` (logged exception).
+`--test-evidence "<command -> result>"`, `--force` (recorded override).
 
 ## Decisions
 
@@ -109,5 +120,4 @@ for confirmation, then applies.
 | `FOX_ALLOW_DEN_EDIT=1` | Permit editing `THE_DEN.md` |
 | `FOX_SKIP_HOOKS=1` | Skip automatic hook installation |
 
-Use them for genuine false positives, never as the routine path — the den names
-that anti-pattern explicitly.
+Use them for false positives only; each one removes the check for that run.
