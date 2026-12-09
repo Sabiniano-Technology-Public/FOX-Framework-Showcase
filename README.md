@@ -9,6 +9,8 @@ proposals, a dependency-aware task graph, decision records, and optional risk an
 evidence registers are kept as Markdown, YAML and JSONL files, so any human or AI
 agent can read them with the tools it already has.
 
+For a fictional project example, open the [generic FOX roadmap walkthrough](https://sabiniano-technology-public.github.io/FOX-Framework-Public/walkthrough/).
+
 The CLI is `bin/fox`: a single Node.js script that reads and writes those files,
 installs standard Git hooks, and regenerates the derived status documents. There
 is no database, no server, and no npm dependency.
