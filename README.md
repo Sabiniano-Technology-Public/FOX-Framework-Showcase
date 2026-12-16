@@ -20,6 +20,26 @@ is no database, no server, and no npm dependency.
 The CLI, its test suite and its own governance data live in the framework repo:
 [Sabiniano-Technology-Public/FOX-Framework-Public](https://github.com/Sabiniano-Technology-Public/FOX-Framework-Public).
 
+## Try a project review in Offidia
+
+[Open the interactive review](https://sabiniano-technology-public.github.io/FOX-Framework-Showcase/#review)
+and choose a scenario. A fictional team is adding keyword search to a notes app.
+Compare three distinct results against the reviewer's expected answer. See why
+a repeated run, a missing result or a checker that accepts bad data puts the
+task on hold. The demo uses fixed examples and runs no project code.
+
+1. Select **Download project** for the [starter notebook](fox-project.html).
+   Select **Save review (.md)** to keep the current scenario alongside it.
+2. In [Offidia](https://cr545l.github.io/offidia/#p/p-start), choose
+   **Import → From offidia…** and select `fox-project.html`. Pick the project
+   pages you want to bring into your notebook.
+3. Import `note-search-review.md` separately as Markdown. Compare the search
+   specification, task status and next action before recording a decision.
+
+The downloads contain synthetic data only. Opening Offidia sends no project
+files. Import is manual and edits stay in your notebook. A reviewer decides
+whether to accept changes in Git.
+
 ## Requirements
 
 - `git`
@@ -157,6 +177,7 @@ The source files are read, never modified. More: [docs/adopt.md](docs/adopt.md).
 
 ```
 index.html            the showcase page
+fox-project.html      fictional project for manual import into Offidia
 assets/               logo, favicon, stylesheet, script
 docs/                 the six documents above
 .github/workflows/    deploys the page to GitHub Pages
