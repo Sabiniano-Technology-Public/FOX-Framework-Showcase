@@ -30,6 +30,7 @@
     <nav class="nav-links" id="nav-links" aria-label="Sections">
       <a href="#problem">Why</a>
       <a href="#loop">Workflow</a>
+      <a href="#review">Review</a>
       <a href="#anatomy">Anatomy</a>
       <a href="#guardrails">Guardrails</a>
       <a href="#quickstart">Quickstart</a>
@@ -57,6 +58,7 @@
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#quickstart">Install it</a>
+          <a class="btn btn-ghost" href="#review">Try a review</a>
           <a class="btn btn-ghost" href="https://github.com/Sabiniano-Technology-Public/FOX-Framework-Public/blob/main/docs/workflow.md">Read the workflow</a>
         </div>
         <ul class="badges">
@@ -271,6 +273,78 @@ design.md  proposal.md  tasks.md</pre>
 
 <span class="p">$</span> ./bin/fox handoff
 { "written": "/path/to/repo/HANDOFF.md" }</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="review" aria-labelledby="review-title">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="kicker">Interactive example · Note search</p>
+        <h2 id="review-title">Is this change ready for review?</h2>
+        <p>Try a fictional project with one active task. Change the evidence to see
+          when to stop, what to investigate and what to hand to a reviewer.
+          This demo uses sample records and runs no project code.</p>
+      </div>
+
+      <div class="notebook">
+        <div class="project">
+          <h3>Project tasks</h3>
+          <ol>
+            <li>Define the search rule <span class="done">Done</span></li>
+            <li>Search note text <span id="task-state">In progress</span></li>
+            <li>Publish the guide <span>Blocked</span></li>
+          </ol>
+          <h3>Search specification</h3>
+          <p>Find notes containing <code>map</code>, ignoring case. Return the
+            IDs in order. The reviewer expects <code>02, 05</code>.</p>
+          <ul aria-label="Example notes">
+            <li><code>02</code> Map of lakes</li>
+            <li><code>03</code> Pocket guide</li>
+            <li><code>05</code> map index</li>
+          </ul>
+        </div>
+
+        <div class="review-evidence">
+          <div class="scenario-picker" hidden>
+            <label for="scenario">Scenario</label>
+            <select id="scenario">
+              <option value="match">Three matching runs</option>
+              <option value="drift">A result changes</option>
+              <option value="duplicate">A run appears twice</option>
+              <option value="timeout">A run times out</option>
+              <option value="control">A bad answer passes</option>
+              <option value="sandbox">Network access is on</option>
+            </select>
+          </div>
+          <p>Require an external sandbox with read-only inputs, no network and no
+            credentials. Reject a deliberately wrong answer before comparing
+            three distinct runs with the same inputs.</p>
+          <noscript>Enable JavaScript to switch scenarios and download a review note.</noscript>
+          <div aria-live="polite" aria-atomic="true">
+            <dl id="checks"></dl>
+            <div id="decision" hidden>
+              <strong id="verdict"></strong>
+              <p id="next-action"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="project-export">
+          <div>
+            <h3>Take the project into Offidia</h3>
+            <p>Download the sample project, then
+              <a href="https://cr545l.github.io/offidia/#p/p-start" target="_blank" rel="noopener noreferrer">open Offidia ↗</a>
+              and choose <strong>Import → From offidia…</strong>. Select
+              <code>fox-project.html</code> to bring in a board, linked tasks, a calendar and documentation.
+              Import the Markdown note separately to keep this scenario.
+              Nothing transfers automatically.</p>
+          </div>
+          <div class="project-actions">
+            <a class="btn btn-primary" href="fox-project.html" download>Download project</a>
+            <button class="btn btn-ghost" type="button" id="download-review" hidden>Save review (.md)</button>
           </div>
         </div>
       </div>
